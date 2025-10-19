@@ -104,6 +104,39 @@ class GISDocument(CommWidget):
         """
         return self._layerTree.to_py()
 
+    @classmethod
+    def import_from_file(cls, path: str | Path) -> GISDocument:
+        """
+        Import a GISDocument from a .jGIS file.
+
+        :param path: The path to the file.
+        :return: A new GISDocument instance.
+        """
+        instance = cls()
+        with open(path, "r") as f:
+            jgis_content = json.load(f)
+
+        instance.ydoc["layers"] = instance._layers = Map(jgis_content.get("layers", {}))
+        instance.ydoc["sources"] = instance._sources = Map(jgis_content.get("sources", {}))
+        instance.ydoc["layerTree"] = instance._layerTree = Array(jgis_content.get("layerTree", []))
+        instance.ydoc["options"] = instance._options = Map(
+            jgis_content.get("options", {})
+        )
+        instance.ydoc["metadata"] = instance._metadata = Map(
+            jgis_content.get("metadata", {})
+        )
+
+        return instance
+
+    def save(self, path: str | Path) -> None:
+        """
+        Save the GISDocument to a .jGIS file on the local filesystem.
+
+        :param path: The path to the file.
+        """
+        with open(path, "w") as f:
+            json.dump(self.to_py(), f, indent=4)
+
     def sidecar(
         self,
         *,
